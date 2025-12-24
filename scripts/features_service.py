@@ -149,16 +149,16 @@ def make_features_from_redis(start_time=None, end_time=None, no_news_vec=None, m
         merged = F.attach_news(merged, news_3m)
 
     # ----------------------- Ensure embedding column -----------------------
-    if 'embedding' not in merged.columns:
-        if no_news_vec is None:
-            no_news_vec = np.zeros(NC.embedding_dim, dtype=np.float32)
+    if no_news_vec is None:
+        no_news_vec = np.zeros(NC.embedding_dim, dtype=np.float32)
 
-        merged['embedding'] = [no_news_vec for _ in range(len(merged))]
+    if "embedding" in merged.columns:
+        merged["embedding"] = merged["embedding"].apply(
+            lambda x: no_news_vec if (x is None or (isinstance(x, float) and np.isnan(x))) else x
+        )
 
-    # convert stored lists → np.float32 arrays
-    merged['embedding'] = merged['embedding'].apply(
-        lambda x: np.asarray(x, dtype=np.float32)
-    )
+    if "news_count" in merged.columns:
+        merged["news_count"] = pd.to_numeric(merged["news_count"], errors="coerce").fillna(0).astype(np.int32)
 
     # ----------------------- Fill NA except embeddings -----------------------
     non_embed = [c for c in merged.columns if c != "embedding"]
