@@ -10,7 +10,7 @@ Modes:
 
 Usage examples:
   # historical: fetch last 30 days and save to disk (also push latest window to Redis)
-  python data_ingest_service.py --mode historical --days 30 --save_dir data/ohlcv_history
+  python data_ingest_service.py --mode historical --days 30
   python data_ingest_service.py --mode custom  --start_time "2025-02-26 00:00:00"  --end_time "2025-02-27 00:00:00"
 
   # one-shot latest 4h (use scheduler to run every 4h)
